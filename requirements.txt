@@ -1,0 +1,18 @@
+# Install the CUDA-compatible PyTorch build for your machine first:
+# https://pytorch.org/get-started/locally/
+torch>=2.0
+torchvision>=0.15
+
+Flask>=3.0,<4
+python-dotenv>=1.0,<2
+numpy>=1.24,<2
+Pillow>=9.5
+tqdm>=4.65
+accelerate>=0.31,<2
+transformers>=4.41.2,<5
+safetensors>=0.3.1
+
+# The official StableShadowRemoval repository contains the task-specific
+# Diffusers modifications required by inference.py. Pinning the commit keeps
+# installation reproducible.
+git+https://github.com/Hiahia1369/StableShadowRemoval.git@be3206a88dae96dbd99f7cd6f7836d1954950802
