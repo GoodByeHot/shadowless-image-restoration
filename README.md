@@ -27,6 +27,9 @@
 > [!IMPORTANT]
 > GitHub 不适合直接存放本项目数 GB 的模型权重。本仓库不包含 Stable Diffusion 2、项目微调 U-Net、VAE/DIM 或 DINOv2 权重；完整推理需按下文单独下载。训练流程与底层 Diffusers 修改来自官方 [StableShadowRemoval](https://github.com/Hiahia1369/StableShadowRemoval) 实现。
 
+> [!NOTE]
+> 生成公开示例时使用的项目检查点没有包含在现有代码快照中，因此本仓库尚未完成缺失权重条件下的端到端复现。使用上游公开检查点可以运行同类流程，但输出不保证与示例逐像素一致。
+
 ## 效果展示
 
 下列图片来自项目现有推理结果。公开版仅保留不含人脸、证件和定位信息的样例。
@@ -137,7 +140,12 @@ SSR_UNET_PATH=./models/stage_one_unet/unet
 SSR_VAE_PATH=./models/stage_two_vae/checkpoint-26600
 ```
 
-DINOv2 默认固定到提交 `7764ea0f`。如需避免运行时从网络加载代码，可先将已审查的 DINOv2 仓库检出到本地，再设置：
+DINOv2 默认固定到与 PyTorch 2.0 / CUDA 11.7 基线兼容的提交 `b8931f7b`。如需避免运行时从网络加载代码，可先将已审查的 DINOv2 仓库检出到本地，再设置：
+
+```bash
+git clone https://github.com/facebookresearch/dinov2.git vendor/dinov2
+git -C vendor/dinov2 checkout b8931f7bf91576930313be2c6d6af376033b35f0
+```
 
 ```dotenv
 SSR_DINO_REPO=./vendor/dinov2

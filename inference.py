@@ -81,13 +81,18 @@ def image_transform(image: Image.Image) -> tuple[torch.Tensor, int, int, int, in
 def load_dino(device: str, dtype: torch.dtype):
     repo = os.environ.get(
         "SSR_DINO_REPO",
-        "facebookresearch/dinov2:7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+        "facebookresearch/dinov2:b8931f7bf91576930313be2c6d6af376033b35f0",
     )
     repo_path = Path(repo).expanduser()
     if repo_path.exists():
         model = torch.hub.load(str(repo_path.resolve()), "dinov2_vitl14", source="local")
     else:
-        model = torch.hub.load(repo, "dinov2_vitl14")
+        model = torch.hub.load(
+            repo,
+            "dinov2_vitl14",
+            trust_repo=True,
+            skip_validation=True,
+        )
     return model.to(device=device, dtype=dtype).eval()
 
 

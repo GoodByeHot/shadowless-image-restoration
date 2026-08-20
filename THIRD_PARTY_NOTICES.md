@@ -13,3 +13,7 @@ Apache License 2.0.
 
 No third-party model weights are redistributed in this repository. Downloaded
 models and checkpoints remain subject to their respective licenses and terms.
+
+DINOv2 source loading defaults to Meta's repository at commit
+`b8931f7bf91576930313be2c6d6af376033b35f0`; its code and downloaded weights
+remain subject to the upstream DINOv2 terms.
