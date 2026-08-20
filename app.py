@@ -338,7 +338,10 @@ def api_run():
             timeout=int(os.environ.get("SSR_INFER_TIMEOUT", "1800")),
         )
     except subprocess.TimeoutExpired as exc:
-        log_text = (exc.stdout or "")[-6000:]
+        timeout_output = exc.stdout or b""
+        if isinstance(timeout_output, bytes):
+            timeout_output = timeout_output.decode("utf-8", errors="replace")
+        log_text = timeout_output[-6000:]
         return jsonify({"ok": False, "error": "推理超时", "log": log_text}), 504
     log_text = proc.stdout[-6000:]
 
