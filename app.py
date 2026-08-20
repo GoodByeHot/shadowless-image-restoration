@@ -255,10 +255,11 @@ runBtn.addEventListener('click', async () => {
 
 
 def _find_result_file(result_dir: Path) -> Path | None:
-    candidates = []
-    for ext in ["*.png", "*.jpg", "*.jpeg", "*.JPG", "*.PNG", "*.JPEG"]:
-        candidates.extend(result_dir.glob(ext))
-    candidates = [p for p in candidates if p.is_file()]
+    candidates = [
+        path
+        for path in result_dir.iterdir()
+        if path.is_file() and path.suffix.lower() in ALLOWED_SUFFIXES
+    ]
     if not candidates:
         return None
     candidates.sort(key=lambda x: x.stat().st_mtime, reverse=True)
