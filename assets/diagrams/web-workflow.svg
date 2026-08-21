@@ -1,0 +1,413 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Single-Image Web Inference Workflow</title>
+  <desc id="desc">End-to-end workflow from browser image selection through Flask upload handling, an extension allowlist, a 32 MB request limit, filename sanitization, per-request directory partitioning, environment setup, subprocess GPU inference, result discovery, JSON response, preview, and download, including upload rejection, timeout, and inference-failure paths.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="80" y1="0" x2="1510" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#070B18"/>
+      <stop offset="0.48" stop-color="#0B1224"/>
+      <stop offset="1" stop-color="#111A31"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0" cy="0" r="1" gradientTransform="translate(220 70) rotate(36) scale(590 330)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4C8DFF" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="0" cy="0" r="1" gradientTransform="translate(1420 210) rotate(142) scale(510 310)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowOrange" cx="0" cy="0" r="1" gradientTransform="translate(1160 820) rotate(-166) scale(520 220)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FB7185" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6EA8FF"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="accentSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6EA8FF" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#17233C" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#10182D" stop-opacity=".96"/>
+    </linearGradient>
+    <linearGradient id="errorCard" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#301C28" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#1C1725" stop-opacity=".96"/>
+    </linearGradient>
+    <linearGradient id="errorAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#FB4D6D"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#C8D7F4" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#020617" flood-opacity=".48"/>
+    </filter>
+    <filter id="blueGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#7C9EFF"/>
+    </marker>
+    <marker id="arrowError" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#FB7185"/>
+    </marker>
+    <clipPath id="clipMiniA"><rect x="94" y="536" width="72" height="42" rx="7"/></clipPath>
+    <clipPath id="clipMiniB"><rect x="174" y="536" width="72" height="42" rx="7"/></clipPath>
+  </defs>
+
+  <style>
+    text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #F5F8FF; font-size: 34px; font-weight: 760; letter-spacing: .4px; }
+    .subtitle { fill: #9FB0D0; font-size: 15px; font-weight: 450; }
+    .eyebrow { fill: #C9DAFA; font-size: 12px; font-weight: 700; letter-spacing: 1.7px; }
+    .lane { fill: #8094BA; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+    .card-title { fill: #F1F6FF; font-size: 16px; font-weight: 700; }
+    .card-sub { fill: #9FB0D0; font-size: 11.5px; font-weight: 470; }
+    .card-code { fill: #C9D8F7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; font-weight: 550; }
+    .step { fill: #FFFFFF; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; }
+    .icon { fill: none; stroke: #AFC8FF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-error { fill: none; stroke: #FFC07A; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .chip-text { fill: #BFD1F1; font-size: 9.5px; font-weight: 600; }
+    .arrow { fill: none; stroke: #7C9EFF; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrowBlue); }
+    .arrow-faint { fill: none; stroke: #7C9EFF; stroke-opacity: .18; stroke-width: 8; stroke-linecap: round; }
+    .error-arrow { fill: none; stroke: #FB7185; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 7; marker-end: url(#arrowError); }
+    .error-title { fill: #FFE8DE; font-size: 15px; font-weight: 700; }
+    .error-sub { fill: #E7A9A5; font-size: 11px; font-weight: 500; }
+    .legend { fill: #90A3C7; font-size: 11px; font-weight: 540; }
+  </style>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <rect width="1600" height="900" fill="url(#glowBlue)"/>
+  <rect width="1600" height="900" fill="url(#glowPurple)"/>
+  <rect width="1600" height="900" fill="url(#glowOrange)"/>
+  <path d="M0 171H1600" stroke="#DAE6FF" stroke-opacity=".07"/>
+
+  <!-- Header -->
+  <g transform="translate(76 50)">
+    <rect width="166" height="30" rx="15" fill="#FFFFFF" fill-opacity=".055" stroke="#FFFFFF" stroke-opacity=".10"/>
+    <circle cx="16" cy="15" r="4" fill="#6EA8FF" filter="url(#blueGlow)"/>
+    <text x="29" y="19" class="eyebrow">WEB PIPELINE</text>
+    <text x="0" y="77" class="title">Single-Image Web Inference Workflow</text>
+    <text x="0" y="108" class="subtitle">One upload · per-request folders · one subprocess | From browser input to restored-image download</text>
+  </g>
+  <g transform="translate(1210 55)">
+    <rect width="312" height="84" rx="20" fill="#111B31" fill-opacity=".72" stroke="#FFFFFF" stroke-opacity=".09"/>
+    <text x="20" y="25" class="lane">API ENDPOINT</text>
+    <rect x="20" y="38" width="56" height="27" rx="8" fill="url(#accent)"/>
+    <text x="48" y="56" fill="#FFFFFF" font-size="10" font-weight="800" text-anchor="middle">POST</text>
+    <text x="90" y="57" class="card-code" font-size="12">/api/run</text>
+    <circle cx="278" cy="52" r="12" fill="#34D399" fill-opacity=".12" stroke="#34D399" stroke-opacity=".45"/>
+    <path d="M273 52l3 3 6-7" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Lane labels -->
+  <g transform="translate(76 188)">
+    <rect width="104" height="23" rx="11.5" fill="#6EA8FF" fill-opacity=".09" stroke="#6EA8FF" stroke-opacity=".20"/>
+    <text x="52" y="15" class="lane" font-size="10" text-anchor="middle">REQUEST SETUP</text>
+  </g>
+  <g transform="translate(76 443)">
+    <rect width="110" height="23" rx="11.5" fill="#8B5CF6" fill-opacity=".09" stroke="#8B5CF6" stroke-opacity=".20"/>
+    <text x="55" y="15" class="lane" font-size="10" text-anchor="middle">RUN &amp; RETURN</text>
+  </g>
+
+  <!-- Success route underlay -->
+  <path class="arrow-faint" d="M326 284H370M620 284H664M914 284H958M1208 284H1252M1377 353V470M1252 539H1208M958 539H914M664 539H620M370 539H326"/>
+
+  <!-- Main arrows, row one -->
+  <path class="arrow" d="M326 284H359"/>
+  <path class="arrow" d="M620 284H653"/>
+  <path class="arrow" d="M914 284H947"/>
+  <path class="arrow" d="M1208 284H1241"/>
+  <path class="arrow" d="M1377 353V459"/>
+
+  <!-- Main arrows, row two -->
+  <path class="arrow" d="M1252 539H1219"/>
+  <path class="arrow" d="M958 539H925"/>
+  <path class="arrow" d="M664 539H631"/>
+  <path class="arrow" d="M370 539H337"/>
+
+  <!-- 01 Browser -->
+  <g transform="translate(76 216)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#6EA8FF" stroke-opacity=".31"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".8"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">01</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#6EA8FF" fill-opacity=".10" stroke="#6EA8FF" stroke-opacity=".20"/>
+      <path class="icon" d="M8 7h18v13H8zM13 24h8M17 20v4M11 11h12"/>
+    </g>
+    <text x="20" y="68" class="card-title">Choose Image in Browser</text>
+    <text x="20" y="91" class="card-sub">Preview, then submit a multipart form</text>
+    <g transform="translate(20 105)">
+      <rect width="198" height="21" rx="7" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="10" y="14" class="card-code" font-size="9.4">JPG · JPEG · PNG · WEBP · BMP</text>
+    </g>
+  </g>
+
+  <!-- 02 Flask -->
+  <g transform="translate(370 216)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#6EA8FF" stroke-opacity=".27"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".72"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">02</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#6EA8FF" fill-opacity=".10" stroke="#6EA8FF" stroke-opacity=".20"/>
+      <path class="icon" d="M10 7h14M10 12h14M10 17h9M8 23h18V5H8z"/>
+    </g>
+    <text x="20" y="68" class="card-title">Flask Receives Upload</text>
+    <text x="20" y="91" class="card-sub">Reads the image field for API handling</text>
+    <g transform="translate(20 105)">
+      <rect width="198" height="21" rx="7" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="10" y="14" class="card-code">request.files["image"]</text>
+    </g>
+  </g>
+
+  <!-- 03 Validation -->
+  <g transform="translate(664 216)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#6EA8FF" stroke-opacity=".31"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".8"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">03</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#6EA8FF" fill-opacity=".10" stroke="#6EA8FF" stroke-opacity=".20"/>
+      <path class="icon" d="M17 5l10 4v7c0 5-4 8-10 10-6-2-10-5-10-10V9zM12 15l3 3 6-7"/>
+    </g>
+    <text x="20" y="63" class="card-title">Upload Guardrails</text>
+    <g transform="translate(20 76)">
+      <rect width="103" height="20" rx="7" fill="#6EA8FF" fill-opacity=".11" stroke="#6EA8FF" stroke-opacity=".18"/>
+      <text x="8" y="13" class="chip-text" style="font-size:8.2px">EXTENSION ALLOWLIST</text>
+      <rect x="109" width="103" height="20" rx="7" fill="#8B5CF6" fill-opacity=".11" stroke="#8B5CF6" stroke-opacity=".20"/>
+      <text x="117" y="13" class="chip-text" style="font-size:8.2px">FLASK 32 MB LIMIT</text>
+      <rect y="26" width="212" height="24" rx="7" fill="#6EA8FF" fill-opacity=".08" stroke="#6EA8FF" stroke-opacity=".16"/>
+      <text x="8" y="42" class="chip-text" style="font-size:8px">FILENAME SANITIZATION</text>
+      <path d="M112 31V45" stroke="#6EA8FF" stroke-opacity=".24"/>
+      <text x="119" y="42" class="card-code" style="font-size:7.7px">secure_filename(...)</text>
+    </g>
+  </g>
+
+  <!-- 04 Directory partitioning -->
+  <g transform="translate(958 216)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#6EA8FF" stroke-opacity=".27"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".72"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">04</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#6EA8FF" fill-opacity=".10" stroke="#6EA8FF" stroke-opacity=".20"/>
+      <path class="icon" d="M7 10h8l3 3h9v11H7zM7 10V7h8l3 3"/>
+    </g>
+    <text x="20" y="63" class="card-title" style="font-size:15px">Per-Request Directories</text>
+    <text x="20" y="84" class="card-sub" style="font-size:10.5px">12-char req_id partitions input and output</text>
+    <g transform="translate(20 96)">
+      <rect width="210" height="30" rx="8" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="9" y="12" class="card-code">uploads/{req_id}</text>
+      <text x="9" y="24" class="card-code">outputs/{req_id}</text>
+    </g>
+  </g>
+
+  <!-- 05 Environment -->
+  <g transform="translate(1252 216)" filter="url(#shadow)">
+    <rect width="270" height="137" rx="20" fill="url(#card)" stroke="#8B5CF6" stroke-opacity=".34"/>
+    <rect x="1" y="1" width="268" height="3" rx="1.5" fill="url(#accent)" opacity=".82"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">05</text>
+    <g transform="translate(216 18)">
+      <rect width="34" height="29" rx="8" fill="#8B5CF6" fill-opacity=".10" stroke="#8B5CF6" stroke-opacity=".22"/>
+      <path class="icon" d="M8 8h18M8 15h18M8 22h18M13 5v6M21 12v6M16 19v6"/>
+    </g>
+    <text x="20" y="63" class="card-title">Set SSR_* Variables</text>
+    <text x="20" y="84" class="card-sub">Bind request folders and model configuration</text>
+    <g transform="translate(20 96)">
+      <rect width="230" height="30" rx="8" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="9" y="12" class="card-code">IMAGE_FOLDER · RESULT_DIR</text>
+      <text x="9" y="24" class="card-code">MODEL · UNET · VAE</text>
+    </g>
+  </g>
+
+  <!-- 06 Process -->
+  <g transform="translate(1252 470)" filter="url(#shadow)">
+    <rect width="270" height="137" rx="20" fill="url(#card)" stroke="#8B5CF6" stroke-opacity=".34"/>
+    <rect x="1" y="1" width="268" height="3" rx="1.5" fill="url(#accent)" opacity=".82"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">06</text>
+    <g transform="translate(216 18)">
+      <rect width="34" height="29" rx="8" fill="#8B5CF6" fill-opacity=".10" stroke="#8B5CF6" stroke-opacity=".22"/>
+      <path class="icon" d="M8 7h18v16H8zM12 12l4 3-4 3M18 19h5"/>
+    </g>
+    <text x="20" y="63" class="card-title">Launch Subprocess</text>
+    <text x="20" y="84" class="card-sub">Run inference · merge stdout / stderr</text>
+    <g transform="translate(20 96)">
+      <rect width="230" height="30" rx="8" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="9" y="12" class="card-code">subprocess.run(inference.py)</text>
+      <text x="9" y="24" class="card-code">timeout = 1800 s</text>
+    </g>
+  </g>
+
+  <!-- 07 GPU -->
+  <g transform="translate(958 470)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#8B5CF6" stroke-opacity=".32"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".78"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">07</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#8B5CF6" fill-opacity=".10" stroke="#8B5CF6" stroke-opacity=".22"/>
+      <rect x="9" y="7" width="16" height="15" rx="3" class="icon"/>
+      <path class="icon" d="M13 3v4M18 3v4M23 3v4M13 22v4M18 22v4M23 22v4M5 11h4M5 17h4M25 11h4M25 17h4M14 12h7M14 17h4"/>
+    </g>
+    <text x="20" y="63" class="card-title">GPU Shadow Removal</text>
+    <text x="20" y="84" class="card-sub">Latent correction + detail restoration</text>
+    <g transform="translate(20 96)">
+      <rect width="210" height="30" rx="8" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="9" y="12" class="card-code">Conditional U-Net → VAE decode</text>
+      <text x="9" y="24" class="card-code">CUDA_VISIBLE_DEVICES</text>
+    </g>
+  </g>
+
+  <!-- 08 Result discovery -->
+  <g transform="translate(664 470)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#8B5CF6" stroke-opacity=".30"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".75"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">08</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#8B5CF6" fill-opacity=".10" stroke="#8B5CF6" stroke-opacity=".22"/>
+      <path class="icon" d="M7 10h8l3 3h9v11H7zM20 8l3 3M18 10l5-5M12 19h10"/>
+    </g>
+    <text x="20" y="63" class="card-title">Locate Latest Result</text>
+    <text x="20" y="84" class="card-sub">Scan output directory and sort by mtime</text>
+    <g transform="translate(20 96)">
+      <rect width="210" height="30" rx="8" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="9" y="12" class="card-code">_find_result_file(...)</text>
+      <text x="9" y="24" class="card-code">allowed image suffixes</text>
+    </g>
+  </g>
+
+  <!-- 09 JSON -->
+  <g transform="translate(370 470)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#6EA8FF" stroke-opacity=".30"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".75"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">09</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#6EA8FF" fill-opacity=".10" stroke="#6EA8FF" stroke-opacity=".20"/>
+      <path class="icon" d="M13 6c-3 0-4 2-4 5v2c0 2-1 3-3 3 2 0 3 1 3 3v2c0 3 1 5 4 5M21 6c3 0 4 2 4 5v2c0 2 1 3 3 3-2 0-3 1-3 3v2c0 3-1 5-4 5"/>
+    </g>
+    <text x="20" y="63" class="card-title">Return JSON</text>
+    <text x="20" y="84" class="card-sub">Browser receives asset URLs and run log</text>
+    <g transform="translate(20 96)">
+      <rect width="210" height="30" rx="8" fill="#FFFFFF" fill-opacity=".045"/>
+      <text x="9" y="12" class="card-code">origin_url · result_url</text>
+      <text x="9" y="24" class="card-code">download_url · log</text>
+    </g>
+  </g>
+
+  <!-- 10 Preview -->
+  <g transform="translate(76 470)" filter="url(#shadow)">
+    <rect width="250" height="137" rx="20" fill="url(#card)" stroke="#6EA8FF" stroke-opacity=".34"/>
+    <rect x="1" y="1" width="248" height="3" rx="1.5" fill="url(#accent)" opacity=".85"/>
+    <circle cx="27" cy="27" r="15" fill="url(#accent)"/>
+    <text x="27" y="27" class="step">10</text>
+    <g transform="translate(196 18)">
+      <rect width="34" height="29" rx="8" fill="#6EA8FF" fill-opacity=".10" stroke="#6EA8FF" stroke-opacity=".20"/>
+      <path class="icon" d="M17 6v13M12 14l5 5 5-5M8 23h18M9 8h5M20 8h5"/>
+    </g>
+    <text x="20" y="63" class="card-title">Preview Source / Result</text>
+    <g>
+      <rect x="18" y="66" width="72" height="42" rx="7" fill="#26334C"/>
+      <path d="M18 99l20-18 15 12 10-8 27 23H18z" fill="#647AA3"/>
+      <circle cx="74" cy="78" r="6" fill="#9BB5E4"/>
+      <path d="M18 66h72v42H18z" fill="#07101E" fill-opacity=".17"/>
+    </g>
+    <g>
+      <rect x="98" y="66" width="72" height="42" rx="7" fill="#33415A"/>
+      <path d="M98 99l20-18 15 12 10-8 27 23H98z" fill="#8195B7"/>
+      <circle cx="154" cy="78" r="6" fill="#D0DCED"/>
+      <path d="M98 66h72v42H98z" fill="#6EA8FF" fill-opacity=".07"/>
+    </g>
+    <path d="M91 87h6" stroke="#7C9EFF" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+    <rect x="182" y="71" width="48" height="29" rx="9" fill="url(#accentSoft)" stroke="#6EA8FF" stroke-opacity=".24"/>
+    <path class="icon" d="M200 77v11M196 84l4 4 4-4M194 94h12"/>
+    <text x="20" y="124" class="card-sub">Compare images and download the result</text>
+  </g>
+
+  <!-- Error branches -->
+  <path class="error-arrow" d="M789 353V658H382V693"/>
+  <path class="error-arrow" d="M1083 607V656H852V693"/>
+  <circle cx="789" cy="365" r="4" fill="#FB7185"/>
+  <circle cx="1083" cy="619" r="4" fill="#FB7185"/>
+
+  <g transform="translate(76 657)">
+    <rect width="104" height="23" rx="11.5" fill="#FB7185" fill-opacity=".09" stroke="#FB7185" stroke-opacity=".24"/>
+    <text x="52" y="15" class="lane" fill="#ECA7AC" text-anchor="middle">ERROR PATHS</text>
+  </g>
+
+  <!-- Error card A -->
+  <g transform="translate(235 694)" filter="url(#shadow)">
+    <rect width="294" height="104" rx="18" fill="url(#errorCard)" stroke="#F59E0B" stroke-opacity=".36"/>
+    <rect x="1" y="1" width="292" height="3" rx="1.5" fill="url(#errorAccent)" opacity=".85"/>
+    <g transform="translate(18 18)">
+      <circle cx="15" cy="15" r="15" fill="#F59E0B" fill-opacity=".13" stroke="#F59E0B" stroke-opacity=".30"/>
+      <path class="icon-error" d="M15 7v10M15 22v.5"/>
+    </g>
+    <text x="58" y="35" class="error-title">Upload Rejected</text>
+    <text x="58" y="55" class="error-sub">No file · unsupported extension · over 32 MB</text>
+    <g transform="translate(18 69)">
+      <rect width="82" height="22" rx="7" fill="#F59E0B" fill-opacity=".10"/>
+      <text x="12" y="15" class="card-code" fill="#FFD196">HTTP 400 / 413</text>
+    </g>
+  </g>
+
+  <!-- Error card B -->
+  <g transform="translate(682 694)" filter="url(#shadow)">
+    <rect width="340" height="104" rx="18" fill="url(#errorCard)" stroke="#FB7185" stroke-opacity=".36"/>
+    <rect x="1" y="1" width="338" height="3" rx="1.5" fill="url(#errorAccent)" opacity=".85"/>
+    <g transform="translate(18 18)">
+      <circle cx="15" cy="15" r="15" fill="#FB7185" fill-opacity=".12" stroke="#FB7185" stroke-opacity=".31"/>
+      <path class="icon-error" d="M15 8v8l5 3M15 3a12 12 0 1 1-9 4"/>
+    </g>
+    <text x="58" y="35" class="error-title">Timeout / Inference Failure</text>
+    <text x="58" y="55" class="error-sub">Timeout · non-zero exit · no output image</text>
+    <g transform="translate(18 69)">
+      <rect width="109" height="22" rx="7" fill="#FB7185" fill-opacity=".10"/>
+      <text x="12" y="15" class="card-code" fill="#FFB2BA">HTTP 504 / 500</text>
+    </g>
+  </g>
+
+  <path class="error-arrow" d="M529 776V816H1128V776H1146"/>
+  <path class="error-arrow" d="M1022 746H1146"/>
+
+  <!-- Error response -->
+  <g transform="translate(1154 694)" filter="url(#shadow)">
+    <rect width="368" height="104" rx="18" fill="url(#errorCard)" stroke="#FB7185" stroke-opacity=".40"/>
+    <rect x="1" y="1" width="366" height="3" rx="1.5" fill="url(#errorAccent)" opacity=".92"/>
+    <g transform="translate(18 18)">
+      <circle cx="15" cy="15" r="15" fill="#FB7185" fill-opacity=".12" stroke="#FB7185" stroke-opacity=".31"/>
+      <path class="icon-error" d="M9 9h12v9H9zM12 22h6M15 18v4M12 13h6"/>
+    </g>
+    <text x="58" y="35" class="error-title">Truncated Log / Error Response</text>
+    <text x="58" y="55" class="error-sub">Returns log tail; UI restores controls</text>
+    <g transform="translate(18 69)">
+      <rect width="330" height="22" rx="7" fill="#FB7185" fill-opacity=".08"/>
+      <text x="11" y="15" class="card-code" fill="#FFB8C0">{ ok: false, error, log }</text>
+    </g>
+  </g>
+
+  <!-- Legend and footer -->
+  <g transform="translate(76 848)">
+    <line x1="0" y1="0" x2="28" y2="0" stroke="#7C9EFF" stroke-width="2.2"/>
+    <circle cx="28" r="3.5" fill="#7C9EFF"/>
+    <text x="40" y="4" class="legend">SUCCESS PATH</text>
+    <line x1="153" y1="0" x2="181" y2="0" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="6 5"/>
+    <circle cx="181" r="3.5" fill="#FB7185"/>
+    <text x="193" y="4" class="legend">ERROR PATH</text>
+    <rect x="316" y="-10" width="16" height="16" rx="4" fill="url(#accentSoft)" stroke="#6EA8FF" stroke-opacity=".23"/>
+    <text x="342" y="4" class="legend">Each req_id partitions upload and output directories</text>
+  </g>
+  <text x="1522" y="852" class="legend" text-anchor="end">Shadowless Image Restoration</text>
+</svg>

@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Runtime Components and Model Dependencies</title>
+  <desc id="desc">System map of the Shadowless Image Restoration project, covering the web interface, Flask service, GPU inference pipeline, four model dependency groups, and local file lifecycle.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07101f"/>
+      <stop offset="0.48" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="blueGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(240 70) rotate(36) scale(690 470)">
+      <stop stop-color="#3b82f6" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violetGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1450 185) rotate(141) scale(620 430)">
+      <stop stop-color="#8b5cf6" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6ea8ff"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="brandSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#60a5fa" stop-opacity="0.19"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0.13"/>
+    </linearGradient>
+    <linearGradient id="cyanSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#22d3ee" stop-opacity="0.17"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="violetSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#a78bfa" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="greenSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#34d399" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0.07"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#9fb0d0" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#020617" flood-opacity="0.48"/>
+    </filter>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#6ea8ff"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#34d399"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .eyebrow { fill:#8fbaff; font-size:12px; font-weight:700; letter-spacing:2.4px; }
+      .title { fill:#f5f8ff; font-size:39px; font-weight:780; letter-spacing:-0.8px; }
+      .subtitle { fill:#9fb0d0; font-size:15px; }
+      .panel { fill:#111827; fill-opacity:.76; stroke:#dbeafe; stroke-opacity:.12; stroke-width:1; }
+      .panel-title { fill:#f2f7ff; font-size:17px; font-weight:720; }
+      .panel-sub { fill:#8fa3c7; font-size:12px; }
+      .layer-no { fill:#6ea8ff; font-size:11px; font-weight:800; letter-spacing:1.4px; }
+      .card { fill:#172033; fill-opacity:.92; stroke:#dbeafe; stroke-opacity:.13; stroke-width:1; }
+      .card-title { fill:#f5f8ff; font-size:15px; font-weight:700; }
+      .card-sub { fill:#9fb0d0; font-size:11.5px; }
+      .mono { fill:#c7d7f4; font-family:"SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size:10.5px; }
+      .chip { fill:#dbeafe; font-size:10px; font-weight:680; letter-spacing:.3px; }
+      .flow-label { fill:#8fbaff; font-size:10px; font-weight:700; letter-spacing:.6px; }
+      .legend { fill:#aebedd; font-size:10.5px; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#blueGlow)"/>
+  <rect width="1600" height="900" fill="url(#violetGlow)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <circle cx="1518" cy="84" r="168" fill="none" stroke="#a78bfa" stroke-opacity=".08"/>
+  <circle cx="1518" cy="84" r="126" fill="none" stroke="#6ea8ff" stroke-opacity=".07"/>
+
+  <!-- Header -->
+  <g>
+    <rect x="70" y="47" width="8" height="70" rx="4" fill="url(#brand)" filter="url(#glow)"/>
+    <text x="98" y="57" class="eyebrow">SHADOWLESS IMAGE RESTORATION / SYSTEM MAP</text>
+    <text x="98" y="96" class="title">Runtime Components &amp; Model Dependencies</text>
+    <text x="98" y="124" class="subtitle">The complete local execution boundary, from browser request through GPU inference to result download</text>
+    <g transform="translate(1252 54)">
+      <rect width="278" height="46" rx="23" fill="#111c31" stroke="#6ea8ff" stroke-opacity=".32"/>
+      <circle cx="24" cy="23" r="5" fill="#34d399" filter="url(#glow)"/>
+      <text x="40" y="20" fill="#edf6ff" font-size="11" font-weight="720">LOCAL RUNTIME</text>
+      <text x="40" y="34" fill="#8fa3c7" font-size="10">Flask · Python · CUDA pipeline</text>
+      <path d="M238 15v16M230 23h16" stroke="#8fbaff" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Main runtime stack -->
+  <g filter="url(#shadow)">
+    <!-- Interaction layer -->
+    <rect x="70" y="158" width="920" height="142" rx="23" class="panel"/>
+    <rect x="70" y="158" width="5" height="142" rx="2.5" fill="#22d3ee"/>
+    <text x="98" y="188" class="layer-no">01 / INTERACTION</text>
+    <text x="98" y="216" class="panel-title">Interaction Layer</text>
+    <text x="98" y="238" class="panel-sub">Upload · Run · Preview</text>
+
+    <g>
+      <rect x="294" y="184" width="238" height="88" rx="18" fill="url(#cyanSoft)" stroke="#22d3ee" stroke-opacity=".35"/>
+      <circle cx="324" cy="214" r="16" fill="#22d3ee" fill-opacity=".14"/>
+      <rect x="315" y="206" width="18" height="13" rx="2" fill="none" stroke="#67e8f9" stroke-width="1.6"/>
+      <path d="M319 224h10M324 219v5" stroke="#67e8f9" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="350" y="211" class="card-title">Browser</text>
+      <text x="350" y="230" class="card-sub">Select an image / view results</text>
+      <rect x="314" y="245" width="116" height="17" rx="8.5" fill="#22d3ee" fill-opacity=".10"/>
+      <text x="324" y="257" class="mono">HTTP :6006</text>
+    </g>
+
+    <path d="M545 228H642" fill="none" stroke="#6ea8ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <text x="570" y="216" class="flow-label">UPLOAD / POST</text>
+    <circle cx="594" cy="228" r="3.5" fill="#6ea8ff" filter="url(#glow)"/>
+
+    <g>
+      <rect x="655" y="184" width="270" height="88" rx="18" fill="url(#brandSoft)" stroke="#6ea8ff" stroke-opacity=".40"/>
+      <circle cx="686" cy="214" r="16" fill="#6ea8ff" fill-opacity=".14"/>
+      <path d="M677 207h18v14h-18zM677 211h18" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+      <circle cx="680" cy="209" r="1" fill="#93c5fd"/>
+      <circle cx="683" cy="209" r="1" fill="#93c5fd"/>
+      <text x="712" y="211" class="card-title">Web UI</text>
+      <text x="712" y="230" class="card-sub">Upload, logs, comparison &amp; download</text>
+      <rect x="676" y="245" width="131" height="17" rx="8.5" fill="#6ea8ff" fill-opacity=".11"/>
+      <text x="686" y="257" class="mono">HTML + CSS + JS</text>
+    </g>
+
+    <!-- Service layer -->
+    <rect x="70" y="320" width="920" height="174" rx="23" class="panel"/>
+    <rect x="70" y="320" width="5" height="174" rx="2.5" fill="#6ea8ff"/>
+    <text x="98" y="350" class="layer-no">02 / ORCHESTRATION</text>
+    <text x="98" y="378" class="panel-title">Service Layer</text>
+    <text x="98" y="400" class="panel-sub"><tspan x="98" dy="0">Routing · Partitioning</tspan><tspan x="98" dy="15">Scheduling</tspan></text>
+
+    <g>
+      <rect x="254" y="350" width="211" height="110" rx="18" class="card"/>
+      <circle cx="282" cy="378" r="15" fill="#6ea8ff" fill-opacity=".14"/>
+      <path d="M275 373l7-4 7 4v9l-7 4-7-4zM282 369v17M275 373l14 9M289 373l-14 9" fill="none" stroke="#93c5fd" stroke-width="1.25"/>
+      <text x="306" y="376" class="card-title">Flask app.py</text>
+      <text x="276" y="408" class="card-sub" font-size="10.5">Requests · validation · status</text>
+      <rect x="276" y="424" width="91" height="19" rx="9.5" fill="#3b82f6" fill-opacity=".12"/>
+      <text x="287" y="437" class="mono">/healthz</text>
+      <rect x="374" y="424" width="69" height="19" rx="9.5" fill="#3b82f6" fill-opacity=".12"/>
+      <text x="385" y="437" class="mono">/api/run</text>
+    </g>
+
+    <path d="M478 405H515" fill="none" stroke="#6ea8ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <text x="479" y="393" class="flow-label">WRITE</text>
+
+    <g>
+      <rect x="528" y="350" width="202" height="110" rx="18" class="card"/>
+      <circle cx="556" cy="378" r="15" fill="#6ea8ff" fill-opacity=".14"/>
+      <path d="M548 374h7l3 3h7v9h-17z" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-linejoin="round"/>
+      <text x="580" y="376" class="card-title">Request Workspace</text>
+      <text x="550" y="408" class="card-sub" font-size="10.5">Partitioned folder per request</text>
+      <text x="550" y="430" class="mono">uploads/{request_id}</text>
+      <text x="550" y="446" class="mono">outputs/{request_id}</text>
+    </g>
+
+    <path d="M743 405H780" fill="none" stroke="#6ea8ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <text x="744" y="393" class="flow-label">ARGS</text>
+
+    <g>
+      <rect x="793" y="350" width="166" height="110" rx="18" class="card"/>
+      <circle cx="821" cy="378" r="15" fill="#8b5cf6" fill-opacity=".16"/>
+      <path d="M814 371l7 7-7 7M824 385h7" fill="none" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="845" y="376" class="card-title">Subprocess</text>
+      <text x="815" y="408" class="card-sub" font-size="10.5">Starts one inference job</text>
+      <text x="815" y="430" class="mono">subprocess</text>
+      <text x="815" y="446" class="mono">timeout 1800s</text>
+    </g>
+
+    <!-- Inference layer -->
+    <rect x="70" y="514" width="920" height="196" rx="23" class="panel"/>
+    <rect x="70" y="514" width="5" height="196" rx="2.5" fill="#a78bfa"/>
+    <text x="98" y="544" class="layer-no" fill="#b7a5ff">03 / INFERENCE</text>
+    <text x="98" y="572" class="panel-title">Inference Layer</text>
+    <text x="98" y="594" class="panel-sub"><tspan x="98" dy="0">Preprocess ·</tspan><tspan x="98" dy="15">Shadow · Detail</tspan></text>
+
+    <g>
+      <rect x="226" y="548" width="206" height="124" rx="18" fill="url(#violetSoft)" stroke="#a78bfa" stroke-opacity=".37"/>
+      <circle cx="255" cy="578" r="16" fill="#a78bfa" fill-opacity=".14"/>
+      <path d="M248 571h14M248 577h14M248 583h9" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="280" y="576" class="card-title">inference.py</text>
+      <text x="248" y="608" class="card-sub" font-size="10.5">Padding · normalization · batching</text>
+      <text x="248" y="630" class="mono">SSR_IMAGE_FOLDER</text>
+      <text x="248" y="648" class="mono">SSR_RESULT_DIR</text>
+    </g>
+
+    <path d="M445 610H484" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+    <text x="447" y="598" class="flow-label" fill="#c4b5fd">CALL</text>
+
+    <g>
+      <rect x="497" y="548" width="258" height="124" rx="18" fill="url(#violetSoft)" stroke="#a78bfa" stroke-opacity=".42"/>
+      <circle cx="527" cy="578" r="16" fill="#8b5cf6" fill-opacity=".18"/>
+      <path d="M520 581c2-10 12-10 14 0M521 576h12M527 568v17" fill="none" stroke="#ddd6fe" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="552" y="576" class="card-title" font-size="14.5">Pinned StableShadowRemoval</text>
+      <text x="519" y="608" class="card-sub" font-size="10.5">Task-specific Diffusers fork · two-stage restoration</text>
+      <rect x="519" y="625" width="102" height="20" rx="10" fill="#8b5cf6" fill-opacity=".14"/>
+      <text x="531" y="639" class="chip" font-size="9.5">Stage 1 · Removal</text>
+      <rect x="630" y="625" width="103" height="20" rx="10" fill="#8b5cf6" fill-opacity=".14"/>
+      <text x="641" y="639" class="chip" font-size="9.5">Stage 2 · Detail</text>
+    </g>
+
+    <path d="M768 610H807" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+    <text x="770" y="598" class="flow-label" fill="#c4b5fd">RUN</text>
+
+    <g>
+      <rect x="820" y="548" width="139" height="124" rx="18" fill="url(#violetSoft)" stroke="#a78bfa" stroke-opacity=".37"/>
+      <circle cx="848" cy="578" r="16" fill="#8b5cf6" fill-opacity=".17"/>
+      <rect x="841" y="571" width="14" height="14" rx="2" fill="none" stroke="#ddd6fe" stroke-width="1.4"/>
+      <path d="M844 568v3M849 568v3M854 568v3M844 585v3M849 585v3M854 585v3M838 574h3M838 579h3M855 574h3M855 579h3" stroke="#ddd6fe" stroke-width="1.2"/>
+      <text x="872" y="576" class="card-title">CUDA</text>
+      <text x="842" y="608" class="card-sub">PyTorch device</text>
+      <text x="842" y="630" class="mono">cuda:0</text>
+      <text x="842" y="648" class="mono">FP16 / GPU</text>
+    </g>
+  </g>
+
+  <!-- Cross-layer request paths -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M790 272V296C790 307 778 310 765 310H392C380 310 370 320 370 350" stroke="#6ea8ff" stroke-opacity=".72" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+    <circle cx="790" cy="296" r="3" fill="#6ea8ff" filter="url(#glow)"/>
+    <path d="M876 460V488C876 500 864 504 851 504H344C331 504 329 522 329 548" stroke="#a78bfa" stroke-opacity=".78" stroke-width="1.8" marker-end="url(#arrowPurple)"/>
+    <circle cx="876" cy="488" r="3" fill="#a78bfa" filter="url(#glow)"/>
+  </g>
+
+  <!-- Model dependency panel -->
+  <g filter="url(#shadow)">
+    <rect x="1020" y="158" width="510" height="552" rx="24" class="panel"/>
+    <rect x="1020" y="158" width="510" height="4" rx="2" fill="url(#brand)"/>
+    <text x="1048" y="195" class="panel-title">Model Dependencies</text>
+    <text x="1048" y="216" class="panel-sub">Loaded at runtime · excluded from source releases</text>
+    <rect x="1397" y="179" width="104" height="25" rx="12.5" fill="#8b5cf6" fill-opacity=".15" stroke="#a78bfa" stroke-opacity=".28"/>
+    <text x="1417" y="196" fill="#d8ccff" font-size="10" font-weight="700">4 WEIGHT SETS</text>
+
+    <!-- Model card 1 -->
+    <g>
+      <rect x="1047" y="238" width="218" height="116" rx="17" fill="url(#brandSoft)" stroke="#6ea8ff" stroke-opacity=".34"/>
+      <circle cx="1075" cy="266" r="15" fill="#3b82f6" fill-opacity=".18"/>
+      <path d="M1067 269c4-12 12-12 16 0M1069 262h12M1075 256v17" fill="none" stroke="#bfdbfe" stroke-width="1.4"/>
+      <text x="1099" y="264" class="card-title">Stable Diffusion 2</text>
+      <text x="1069" y="295" class="card-sub">Base diffusion prior</text>
+      <text x="1069" y="317" class="mono">SSR_MODEL_PATH</text>
+      <rect x="1069" y="328" width="48" height="17" rx="8.5" fill="#3b82f6" fill-opacity=".15"/>
+      <text x="1080" y="340" class="chip">BASE</text>
+    </g>
+
+    <!-- Model card 2 -->
+    <g>
+      <rect x="1283" y="238" width="218" height="116" rx="17" fill="url(#violetSoft)" stroke="#a78bfa" stroke-opacity=".34"/>
+      <circle cx="1311" cy="266" r="15" fill="#8b5cf6" fill-opacity=".18"/>
+      <path d="M1303 259h16v14h-16zM1307 263h8M1307 267h8" fill="none" stroke="#ddd6fe" stroke-width="1.3"/>
+      <text x="1335" y="264" class="card-title">Stage-one U-Net</text>
+      <text x="1305" y="290" class="card-sub" font-size="10.5"><tspan x="1305" dy="0">Conditional shadow removal</tspan><tspan x="1305" dy="14">Latent-space denoising</tspan></text>
+      <text x="1305" y="317" class="mono">SSR_UNET_PATH</text>
+      <rect x="1305" y="328" width="64" height="17" rx="8.5" fill="#8b5cf6" fill-opacity=".15"/>
+      <text x="1316" y="340" class="chip">STAGE 1</text>
+    </g>
+
+    <!-- Model card 3 -->
+    <g>
+      <rect x="1047" y="372" width="218" height="116" rx="17" fill="url(#violetSoft)" stroke="#a78bfa" stroke-opacity=".34"/>
+      <circle cx="1075" cy="400" r="15" fill="#8b5cf6" fill-opacity=".18"/>
+      <path d="M1068 405l7-13 7 13zM1075 396v6" fill="none" stroke="#ddd6fe" stroke-width="1.4" stroke-linejoin="round"/>
+      <text x="1099" y="398" class="card-title">Stage-two VAE / DIM</text>
+      <text x="1069" y="429" class="card-sub">Decoding &amp; detail injection</text>
+      <text x="1069" y="451" class="mono">SSR_VAE_PATH</text>
+      <rect x="1069" y="462" width="64" height="17" rx="8.5" fill="#8b5cf6" fill-opacity=".15"/>
+      <text x="1080" y="474" class="chip">STAGE 2</text>
+    </g>
+
+    <!-- Model card 4 -->
+    <g>
+      <rect x="1283" y="372" width="218" height="116" rx="17" fill="url(#cyanSoft)" stroke="#22d3ee" stroke-opacity=".30"/>
+      <circle cx="1311" cy="400" r="15" fill="#22d3ee" fill-opacity=".15"/>
+      <circle cx="1311" cy="400" r="7" fill="none" stroke="#a5f3fc" stroke-width="1.3"/>
+      <circle cx="1311" cy="400" r="2" fill="#a5f3fc"/>
+      <path d="M1311 388v5M1311 407v5M1299 400h5M1318 400h5" stroke="#a5f3fc" stroke-width="1.2"/>
+      <text x="1335" y="398" class="card-title">DINOv2</text>
+      <text x="1305" y="429" class="card-sub">High-level semantic guidance</text>
+      <text x="1305" y="451" class="mono">SSR_DINO_REPO</text>
+      <rect x="1305" y="462" width="64" height="17" rx="8.5" fill="#22d3ee" fill-opacity=".12"/>
+      <text x="1316" y="474" class="chip" font-size="9.5">FEATURES</text>
+    </g>
+
+    <!-- Explicit Git boundary -->
+    <g>
+      <rect x="1047" y="510" width="454" height="78" rx="17" fill="#f59e0b" fill-opacity=".09" stroke="#fbbf24" stroke-opacity=".30"/>
+      <circle cx="1077" cy="549" r="17" fill="#f59e0b" fill-opacity=".15"/>
+      <path d="M1077 539v12M1077 557h.01" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+      <text x="1105" y="541" fill="#fff4cb" font-size="13.5" font-weight="740">Download weights separately — keep them out of Git</text>
+      <text x="1105" y="563" fill="#cdbd91" font-size="10.5">models/ · *.safetensors · *.ckpt · *.pt are ignored</text>
+    </g>
+
+    <!-- Legend -->
+    <g>
+      <text x="1048" y="626" fill="#dce8fb" font-size="11" font-weight="700" letter-spacing="1">COLOR KEY</text>
+      <circle cx="1054" cy="652" r="5" fill="#22d3ee"/>
+      <text x="1067" y="656" class="legend">CLIENT</text>
+      <circle cx="1130" cy="652" r="5" fill="#6ea8ff"/>
+      <text x="1143" y="656" class="legend">SERVICE</text>
+      <circle cx="1225" cy="652" r="5" fill="#a78bfa"/>
+      <text x="1238" y="656" class="legend">AI INFERENCE</text>
+      <circle cx="1314" cy="652" r="5" fill="#34d399"/>
+      <text x="1327" y="656" class="legend">STORAGE</text>
+      <circle cx="1415" cy="652" r="5" fill="#fbbf24"/>
+      <text x="1428" y="656" class="legend" font-size="10">MODEL WEIGHTS</text>
+      <path d="M1048 680H1499" stroke="#dbeafe" stroke-opacity=".08"/>
+      <text x="1048" y="696" class="mono">SOURCE CODE ≠ MODEL CHECKPOINTS</text>
+    </g>
+  </g>
+
+  <!-- Dependency loading connector -->
+  <g>
+    <path d="M1020 432H1007C998 432 995 441 995 452V610C995 621 986 626 973 626H766" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 7" stroke-opacity=".72" marker-end="url(#arrowPurple)"/>
+    <rect x="970" y="492" width="50" height="21" rx="10.5" fill="#17152b" stroke="#a78bfa" stroke-opacity=".25"/>
+    <text x="982" y="506" fill="#c4b5fd" font-size="9.5" font-weight="700">LOAD</text>
+  </g>
+
+  <!-- Storage flow -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="736" width="1460" height="116" rx="23" fill="#0f1b29" fill-opacity=".88" stroke="#34d399" stroke-opacity=".17"/>
+    <rect x="70" y="736" width="5" height="116" rx="2.5" fill="#34d399"/>
+    <text x="98" y="768" fill="#6ee7b7" font-size="11" font-weight="800" letter-spacing="1.4">FILE LIFECYCLE</text>
+    <text x="98" y="797" class="panel-title">Local Storage Flow</text>
+    <text x="98" y="821" class="panel-sub" font-size="11">Per-request folders · traceable output</text>
+
+    <g>
+      <rect x="328" y="756" width="254" height="76" rx="17" fill="url(#greenSoft)" stroke="#34d399" stroke-opacity=".30"/>
+      <circle cx="356" cy="780" r="14" fill="#34d399" fill-opacity=".14"/>
+      <path d="M349 776h6l3 3h7v9h-16z" fill="none" stroke="#6ee7b7" stroke-width="1.4"/>
+      <text x="380" y="780" class="card-title">uploads/</text>
+      <text x="350" y="808" class="card-sub" font-size="10.5">Source image · partitioned by request ID</text>
+      <text x="350" y="822" class="mono">input image</text>
+    </g>
+
+    <path d="M596 794H670" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+    <text x="610" y="781" fill="#6ee7b7" font-size="10" font-weight="700">GPU RUN</text>
+    <circle cx="633" cy="794" r="3.5" fill="#34d399" filter="url(#glow)"/>
+
+    <g>
+      <rect x="683" y="756" width="254" height="76" rx="17" fill="url(#greenSoft)" stroke="#34d399" stroke-opacity=".30"/>
+      <circle cx="711" cy="780" r="14" fill="#34d399" fill-opacity=".14"/>
+      <path d="M704 776h6l3 3h7v9h-16z" fill="none" stroke="#6ee7b7" stroke-width="1.4"/>
+      <text x="735" y="780" class="card-title">outputs/</text>
+      <text x="705" y="808" class="card-sub" font-size="10.5">Restored output · original filename retained</text>
+      <text x="705" y="822" class="mono">restored image</text>
+    </g>
+
+    <path d="M951 794H1025" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+    <text x="967" y="781" fill="#6ee7b7" font-size="10" font-weight="700">RESPONSE</text>
+    <circle cx="988" cy="794" r="3.5" fill="#34d399" filter="url(#glow)"/>
+
+    <g>
+      <rect x="1038" y="756" width="288" height="76" rx="17" fill="url(#greenSoft)" stroke="#34d399" stroke-opacity=".30"/>
+      <circle cx="1066" cy="780" r="14" fill="#34d399" fill-opacity=".14"/>
+      <path d="M1066 772v12M1061 780l5 5 5-5M1059 789h14" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="1090" y="780" class="card-title">Browser Download</text>
+      <text x="1060" y="808" class="card-sub">Preview comparison · save final image</text>
+      <text x="1060" y="822" class="mono">GET /download/{id}/{file}</text>
+    </g>
+
+    <g transform="translate(1350 757)">
+      <rect width="151" height="74" rx="17" fill="#ffffff" fill-opacity=".035" stroke="#dbeafe" stroke-opacity=".10"/>
+      <text x="19" y="27" fill="#d9e5f8" font-size="11" font-weight="700">SOURCE REPO</text>
+      <text x="19" y="47" class="mono">app.py</text>
+      <text x="19" y="62" class="mono">inference.py</text>
+      <path d="M116 22h17v22h-17zM120 27h9M120 32h9M120 37h6" fill="none" stroke="#8fa3c7" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <!-- Footer hairline -->
+  <path d="M70 875H1530" stroke="#dbeafe" stroke-opacity=".10"/>
+  <text x="70" y="890" fill="#7184a6" font-size="9.5" letter-spacing="1.1">ARCHITECTURE OVERVIEW · PUBLIC SOURCE RELEASE</text>
+  <text x="1530" y="890" fill="#7184a6" font-size="9.5" text-anchor="end">1600 × 900</text>
+</svg>

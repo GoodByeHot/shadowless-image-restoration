@@ -1,0 +1,385 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Shadowless Image Restoration: Simplified Two-Stage Architecture</title>
+  <desc id="desc">A simplified architecture based on the paper. Stage I encodes the shadowed input with the frozen Stable Diffusion VAE and performs conditional latent diffusion with a fine-tuned U-Net. Stage II combines frozen VAE encoder features, decoder features, and DINOv2 features in RRDB-based Detail Injection Models, then adds their residuals to the decoder features to recover a detailed shadow-free image.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b18"/>
+      <stop offset="0.52" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="blueAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.23"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violetAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.19"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6ea8ff"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="stageOne" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172c55"/>
+      <stop offset="0.52" stop-color="#252554"/>
+      <stop offset="1" stop-color="#35225f"/>
+    </linearGradient>
+    <linearGradient id="stageTwo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#20275a"/>
+      <stop offset="0.52" stop-color="#3c2563"/>
+      <stop offset="1" stop-color="#54274f"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="cyanPanel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2e43"/>
+      <stop offset="1" stop-color="#12384a"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="0.55" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="inputScene" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5977a8"/>
+      <stop offset="0.58" stop-color="#33445f"/>
+      <stop offset="1" stop-color="#1f2937"/>
+    </linearGradient>
+    <linearGradient id="outputScene" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fcd9a4"/>
+      <stop offset="0.56" stop-color="#d9bca9"/>
+      <stop offset="1" stop-color="#907f91"/>
+    </linearGradient>
+    <linearGradient id="priorBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#172554" stop-opacity="0.88"/>
+      <stop offset="0.5" stop-color="#34255f" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#45245d" stop-opacity="0.88"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#8ba4cb" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <pattern id="microGrid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#b9d2ff" stroke-opacity="0.18" stroke-width="0.8"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#000713" flood-opacity="0.46"/>
+    </filter>
+    <filter id="softGlow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="smallGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="inputClip"><rect x="86" y="308" width="148" height="142" rx="14"/></clipPath>
+    <clipPath id="outputClip"><rect x="1408" y="308" width="116" height="142" rx="14"/></clipPath>
+    <marker id="arrowMain" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#8eb7ff"/>
+    </marker>
+    <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrowPrior" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1 L8 4.5 L1 8 Z" fill="#a78bfa"/>
+    </marker>
+    <style>
+      text { font-family: "Inter", "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+      .label { fill: #9fb0d0; font-size: 13px; letter-spacing: 1.4px; font-weight: 600; }
+      .node-title { fill: #f3f7ff; font-size: 20px; font-weight: 700; }
+      .node-sub { fill: #aebedd; font-size: 13px; }
+      .tiny { fill: #aebedd; font-size: 11px; }
+      .chip { fill: #d8e6ff; font-size: 11px; font-weight: 600; letter-spacing: 0.7px; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <ellipse cx="320" cy="205" rx="470" ry="340" fill="url(#blueAura)"/>
+  <ellipse cx="1240" cy="340" rx="520" ry="400" fill="url(#violetAura)"/>
+  <path d="M0 760 C300 650 490 876 760 768 C1040 656 1270 780 1600 655 L1600 900 L0 900 Z" fill="#111a31" fill-opacity="0.34"/>
+
+  <!-- Header -->
+  <g transform="translate(72 38)">
+    <rect width="232" height="32" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.11"/>
+    <circle cx="18" cy="16" r="5" fill="#6ea8ff" filter="url(#smallGlow)"/>
+    <text x="32" y="21" class="chip">SHADOWLESS · TWO-STAGE</text>
+  </g>
+  <text x="72" y="116" fill="#f5f8ff" font-size="39" font-weight="760" letter-spacing="0.2">Shadowless Image Restoration</text>
+  <text x="74" y="153" fill="#a9b8d5" font-size="17">Simplified two-stage architecture · latent shadow removal + shadow-aware detail injection</text>
+
+  <!-- Legend -->
+  <g transform="translate(1120 43)">
+    <rect width="408" height="108" rx="18" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="20" y="28" fill="#dce8ff" font-size="12" font-weight="700" letter-spacing="1.5">LEGEND</text>
+    <rect x="20" y="43" width="28" height="6" rx="3" fill="url(#brand)"/>
+    <text x="58" y="51" class="tiny">Main inference path</text>
+    <rect x="160" y="43" width="28" height="6" rx="3" fill="url(#cyan)"/>
+    <text x="198" y="51" class="tiny">Detail feature paths</text>
+    <rect x="20" y="72" width="28" height="6" rx="3" fill="url(#warm)"/>
+    <text x="58" y="80" class="tiny">Final output</text>
+    <path d="M160 75 H188" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="198" y="80" class="tiny">Pre-trained backbone</text>
+  </g>
+  <path d="M72 187 H1528" stroke="#b8c8e7" stroke-opacity="0.13"/>
+
+  <!-- Section label -->
+  <g transform="translate(72 211)">
+    <rect width="5" height="18" rx="2.5" fill="url(#brand)"/>
+    <text x="17" y="14" class="label">MAIN INFERENCE PATH</text>
+  </g>
+
+  <!-- Main connector rails behind nodes -->
+  <path d="M248 401 H278" fill="none" stroke="#8eb7ff" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowMain)"/>
+  <path d="M478 401 H518" fill="none" stroke="#8eb7ff" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowMain)"/>
+  <path d="M828 401 H860" fill="none" stroke="#9e9cff" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowMain)"/>
+  <path d="M1036 401 H1066" fill="none" stroke="#b19cff" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowMain)"/>
+  <path d="M1379 401 H1397" fill="none" stroke="#f6a35d" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowMain)"/>
+
+  <!-- 01 Input -->
+  <g filter="url(#shadow)">
+    <rect x="72" y="272" width="176" height="262" rx="22" fill="#111a2e" fill-opacity="0.94" stroke="#a9c9ff" stroke-opacity="0.18"/>
+  </g>
+  <text x="88" y="297" class="label">01 · INPUT</text>
+  <g clip-path="url(#inputClip)">
+    <rect x="86" y="308" width="148" height="142" fill="url(#inputScene)"/>
+    <rect x="95" y="318" width="39" height="54" rx="3" fill="#bdd8ff" fill-opacity="0.72"/>
+    <path d="M114.5 318 V372 M95 345 H134" stroke="#eaf2ff" stroke-opacity="0.7" stroke-width="2"/>
+    <path d="M86 390 L234 372 L234 450 L86 450 Z" fill="#52617a"/>
+    <rect x="139" y="367" width="71" height="38" rx="8" fill="#687b99"/>
+    <rect x="146" y="354" width="57" height="24" rx="8" fill="#7d8da9"/>
+    <rect x="146" y="403" width="7" height="17" rx="2" fill="#27344a"/>
+    <rect x="196" y="403" width="7" height="17" rx="2" fill="#27344a"/>
+    <path d="M86 347 L172 450 L105 450 L86 425 Z" fill="#07101f" fill-opacity="0.69"/>
+    <path d="M95 318 L181 450" stroke="#dcecff" stroke-opacity="0.14" stroke-width="3"/>
+  </g>
+  <rect x="86" y="308" width="148" height="142" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.11"/>
+  <g transform="translate(86 464)">
+    <rect width="74" height="22" rx="11" fill="#6ea8ff" fill-opacity="0.12" stroke="#6ea8ff" stroke-opacity="0.28"/>
+    <circle cx="13" cy="11" r="3" fill="#6ea8ff"/>
+    <text x="23" y="15" class="chip">RGB</text>
+  </g>
+  <text x="86" y="511" class="node-title">Shadowed image x</text>
+
+  <!-- 02 Preprocess -->
+  <g filter="url(#shadow)">
+    <rect x="286" y="272" width="192" height="262" rx="22" fill="#111a2e" fill-opacity="0.94" stroke="#a9c9ff" stroke-opacity="0.18"/>
+  </g>
+  <text x="302" y="297" class="label">02 · PREPROCESS</text>
+  <g transform="translate(316 319)">
+    <rect x="8" y="8" width="120" height="84" rx="10" fill="#101b34" stroke="#6ea8ff" stroke-opacity="0.8" stroke-width="1.5"/>
+    <rect x="0" y="0" width="136" height="100" rx="13" fill="none" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <rect x="18" y="19" width="54" height="44" rx="6" fill="url(#inputScene)"/>
+    <path d="M18 42 L72 64 L18 64 Z" fill="#07101f" fill-opacity="0.62"/>
+    <path d="M85 27 H117 M85 43 H109 M85 59 H121" stroke="#7898c7" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="108" cy="43" r="5" fill="#6ea8ff" filter="url(#smallGlow)"/>
+    <text x="40" y="86" fill="#cad9f4" font-size="10" font-weight="650">16 × n</text>
+  </g>
+  <text x="302" y="448" class="node-title">Reflect pad</text>
+  <text x="302" y="474" class="node-title">+ normalize</text>
+  <text x="302" y="504" class="node-sub">multiple of 16 · [-1, 1]</text>
+
+  <!-- Stage 1 -->
+  <g filter="url(#shadow)">
+    <rect x="526" y="256" width="302" height="286" rx="26" fill="url(#stageOne)" stroke="#7aa9ff" stroke-opacity="0.5" stroke-width="1.5"/>
+  </g>
+  <rect x="546" y="276" width="78" height="26" rx="13" fill="#6ea8ff" fill-opacity="0.18" stroke="#6ea8ff" stroke-opacity="0.4"/>
+  <text x="585" y="294" text-anchor="middle" fill="#cfe0ff" font-size="11" font-weight="750" letter-spacing="1">STAGE I</text>
+
+  <!-- Frozen VAE encoder produces the condition latent z^x. -->
+  <g transform="translate(548 324)">
+    <rect width="92" height="70" rx="13" fill="#0e1730" stroke="#6ea8ff" stroke-opacity="0.72"/>
+    <rect x="10" y="11" width="24" height="48" rx="6" fill="url(#microGrid)" stroke="#6ea8ff" stroke-opacity="0.4"/>
+    <text x="45" y="28" fill="#f3f7ff" font-size="12" font-weight="700">Frozen VAE</text>
+    <text x="45" y="47" fill="#bcd0f3" font-size="11">Encoder E</text>
+    <text x="45" y="62" fill="#8eb7ff" font-size="10">input x</text>
+  </g>
+  <path d="M640 359 H659" fill="none" stroke="#8eb7ff" stroke-width="2.2" marker-end="url(#arrowMain)"/>
+  <rect x="667" y="339" width="54" height="40" rx="11" fill="#101a33" stroke="#6ea8ff" stroke-opacity="0.7"/>
+  <text x="694" y="364" text-anchor="middle" fill="#dbe9ff" font-size="14" font-weight="700">z<tspan baseline-shift="super" font-size="10">x</tspan></text>
+
+  <!-- DDIM starts from noise z^y_T and conditions the U-Net on z^x. -->
+  <rect x="655" y="393" width="66" height="38" rx="11" fill="#171535" stroke="#a78bfa" stroke-opacity="0.68"/>
+  <text x="688" y="417" text-anchor="middle" fill="#e3d9ff" font-size="13" font-weight="700">noise z<tspan baseline-shift="super" font-size="9">y</tspan><tspan baseline-shift="sub" font-size="9">T</tspan></text>
+  <path d="M721 412 H733" fill="none" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M721 359 H728 V394 H733" fill="none" stroke="#8eb7ff" stroke-width="2"/>
+  <circle cx="740" cy="403" r="12" fill="#262047" stroke="#b19cff" stroke-opacity="0.9"/>
+  <text x="740" y="408" text-anchor="middle" fill="#f1ebff" font-size="15" font-weight="700">+</text>
+  <path d="M752 403 H763" fill="none" stroke="#a9a2ff" stroke-width="2.2" marker-end="url(#arrowMain)"/>
+  <rect x="771" y="356" width="39" height="70" rx="11" fill="#251e4c" stroke="#b19cff" stroke-opacity="0.8"/>
+  <path d="M779 369 H802 M779 382 H802 M779 395 H802 M779 408 H802" stroke="#c6b7ff" stroke-width="3" stroke-linecap="round"/>
+  <text x="790.5" y="444" text-anchor="middle" fill="#ede8ff" font-size="10.5" font-weight="700">U-Net</text>
+  <path d="M775 448 C775 462 808 462 808 448" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowPrior)"/>
+  <text x="738" y="467" text-anchor="middle" fill="#c9bfff" font-size="10.5">DDIM × T</text>
+
+  <text x="550" y="488" class="node-title">Conditional latent diffusion</text>
+  <text x="550" y="514" class="node-sub">Fine-tuned U-Net · z<tspan baseline-shift="super" font-size="9">0</tspan>-prediction</text>
+  <circle cx="801" cy="283" r="4" fill="#8bb7ff" filter="url(#smallGlow)"/>
+
+  <!-- Shadow-free latent -->
+  <g filter="url(#shadow)">
+    <rect x="868" y="292" width="168" height="218" rx="22" fill="#17172e" fill-opacity="0.96" stroke="#aa95ff" stroke-opacity="0.35"/>
+  </g>
+  <text x="884" y="317" class="label">LATENT</text>
+  <g transform="translate(902 337)">
+    <rect width="100" height="88" rx="15" fill="#11152d" stroke="url(#brand)" stroke-width="1.5"/>
+    <rect x="13" y="12" width="74" height="64" rx="8" fill="url(#microGrid)"/>
+    <circle cx="25" cy="24" r="3" fill="#6ea8ff"/>
+    <circle cx="49" cy="24" r="3" fill="#8b5cf6"/>
+    <circle cx="73" cy="24" r="3" fill="#6ea8ff"/>
+    <circle cx="37" cy="44" r="3" fill="#8b5cf6"/>
+    <circle cx="61" cy="44" r="3" fill="#9d8cff"/>
+    <circle cx="25" cy="64" r="3" fill="#8b5cf6"/>
+    <circle cx="49" cy="64" r="3" fill="#6ea8ff"/>
+    <circle cx="73" cy="64" r="3" fill="#a78bfa"/>
+  </g>
+  <text x="952" y="457" text-anchor="middle" class="node-title">Shadow-free latent</text>
+  <text x="952" y="482" text-anchor="middle" class="node-sub">Stage-I output z<tspan baseline-shift="super" font-size="9">y</tspan><tspan baseline-shift="sub" font-size="9">0</tspan></text>
+
+  <!-- Stage 2 -->
+  <g filter="url(#shadow)">
+    <rect x="1074" y="256" width="305" height="286" rx="26" fill="url(#stageTwo)" stroke="#b18cff" stroke-opacity="0.5" stroke-width="1.5"/>
+  </g>
+  <rect x="1094" y="276" width="78" height="26" rx="13" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-opacity="0.42"/>
+  <text x="1133" y="294" text-anchor="middle" fill="#e1d7ff" font-size="11" font-weight="750" letter-spacing="1">STAGE II</text>
+  <g transform="translate(1098 324)">
+    <rect width="94" height="82" rx="14" fill="#191633" stroke="#a78bfa" stroke-opacity="0.72"/>
+    <path d="M12 16 H33 V66 H12 M33 24 H51 V58 H33 M51 31 H69 V51 H51" fill="none" stroke="#b49cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="47" y="101" text-anchor="middle" fill="#e8e0ff" font-size="11" font-weight="700">Frozen VAE D</text>
+    <path d="M94 41 H112" fill="none" stroke="#b19cff" stroke-width="2.2" marker-end="url(#arrowMain)"/>
+    <rect x="120" y="0" width="140" height="82" rx="14" fill="#3a244f" stroke="#e59a8a" stroke-opacity="0.68"/>
+    <text x="190" y="20" text-anchor="middle" fill="#ffe0d1" font-size="11" font-weight="700">DECODER FEATURES d<tspan baseline-shift="sub" font-size="8">i</tspan></text>
+    <rect x="133" y="30" width="84" height="11" rx="5.5" fill="#a78bfa" fill-opacity="0.42"/>
+    <rect x="133" y="48" width="65" height="11" rx="5.5" fill="#c58cba" fill-opacity="0.55"/>
+    <rect x="133" y="66" width="46" height="11" rx="5.5" fill="#f09a8c" fill-opacity="0.75"/>
+    <circle cx="228" cy="35.5" r="8" fill="#102b37" stroke="#2dd4bf"/>
+    <circle cx="209" cy="53.5" r="8" fill="#102b37" stroke="#2dd4bf"/>
+    <circle cx="190" cy="71.5" r="8" fill="#102b37" stroke="#2dd4bf"/>
+    <path d="M224 35.5 H232 M228 31.5 V39.5 M205 53.5 H213 M209 49.5 V57.5 M186 71.5 H194 M190 67.5 V75.5" stroke="#5eead4" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+  <text x="1098" y="461" class="node-title">Shadow-aware detail injection</text>
+  <text x="1098" y="487" fill="#ffd1bc" font-size="14.5" font-weight="650">Multi-scale RRDB / DIM residual updates</text>
+  <text x="1098" y="514" class="node-sub">updated feature: d̃<tspan baseline-shift="sub" font-size="9">i</tspan> = d<tspan baseline-shift="sub" font-size="9">i</tspan> + DIM(d<tspan baseline-shift="sub" font-size="9">i</tspan>, e<tspan baseline-shift="sub" font-size="9">n−i</tspan>, f<tspan baseline-shift="sub" font-size="9">d</tspan>(x))</text>
+  <circle cx="1352" cy="283" r="4" fill="#f19a84" filter="url(#smallGlow)"/>
+
+  <!-- Output -->
+  <g filter="url(#shadow)">
+    <rect x="1397" y="272" width="141" height="262" rx="22" fill="#211b29" fill-opacity="0.96" stroke="#f8a16f" stroke-opacity="0.42"/>
+  </g>
+  <text x="1411" y="297" fill="#ffc297" font-size="12" font-weight="700" letter-spacing="1.2">OUTPUT</text>
+  <g clip-path="url(#outputClip)">
+    <rect x="1408" y="308" width="116" height="142" fill="url(#outputScene)"/>
+    <rect x="1415" y="318" width="31" height="54" rx="3" fill="#fff4d6" fill-opacity="0.82"/>
+    <path d="M1430.5 318 V372 M1415 345 H1446" stroke="#ffffff" stroke-opacity="0.82" stroke-width="2"/>
+    <path d="M1408 390 L1524 372 L1524 450 L1408 450 Z" fill="#9d8792"/>
+    <rect x="1451" y="367" width="57" height="38" rx="8" fill="#b39396"/>
+    <rect x="1457" y="354" width="46" height="24" rx="8" fill="#c5a4a0"/>
+    <rect x="1457" y="403" width="6" height="17" rx="2" fill="#665563"/>
+    <rect x="1497" y="403" width="6" height="17" rx="2" fill="#665563"/>
+    <path d="M1408 403 C1444 384 1480 384 1524 397" fill="none" stroke="#ffe4bd" stroke-opacity="0.28" stroke-width="20"/>
+  </g>
+  <rect x="1408" y="308" width="116" height="142" rx="14" fill="none" stroke="#ffc184" stroke-opacity="0.28"/>
+  <text x="1409" y="487" fill="#fff0e5" font-size="17" font-weight="700">Shadow-free</text>
+  <text x="1409" y="511" fill="#fff0e5" font-size="17" font-weight="700">image y</text>
+
+  <!-- Semantic branch -->
+  <g transform="translate(72 572)">
+    <rect width="5" height="18" rx="2.5" fill="url(#cyan)"/>
+    <text x="17" y="14" fill="#7ee9e2" font-size="13" font-weight="650" letter-spacing="1.4">DETAIL INJECTION PATH</text>
+  </g>
+  <!-- Intermediate features from the same frozen VAE encoder used in Stage I. -->
+  <path d="M594 542 V592" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowCyan)"/>
+  <g filter="url(#shadow)">
+    <rect x="456" y="600" width="260" height="104" rx="19" fill="url(#cyanPanel)" stroke="#2dd4bf" stroke-opacity="0.42"/>
+  </g>
+  <g transform="translate(474 619)">
+    <rect width="58" height="64" rx="12" fill="#081d2b" stroke="#22d3ee" stroke-opacity="0.55"/>
+    <rect x="8" y="9" width="42" height="10" rx="5" fill="#38bdf8" fill-opacity="0.35"/>
+    <rect x="12" y="26" width="34" height="10" rx="5" fill="#22d3ee" fill-opacity="0.58"/>
+    <rect x="17" y="43" width="24" height="10" rx="5" fill="#2dd4bf" fill-opacity="0.82"/>
+  </g>
+  <text x="548" y="631" fill="#ecfeff" font-size="16" font-weight="700">Frozen VAE encoder</text>
+  <text x="548" y="656" fill="#b9f4ef" font-size="13.5" font-weight="650">multi-resolution features e<tspan baseline-shift="sub" font-size="9">i</tspan></text>
+  <text x="548" y="680" class="tiny">from the shadowed input x</text>
+
+  <!-- DINOv2 receives the same preprocessed shadowed input. -->
+  <path d="M382 534 V730 H862 V712" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowCyan)"/>
+  <rect x="536" y="718" width="140" height="22" rx="11" fill="#0e3440" stroke="#2dd4bf" stroke-opacity="0.3"/>
+  <text x="606" y="733" text-anchor="middle" fill="#82e9e3" font-size="10.5" font-weight="650">same preprocessed x</text>
+  <g filter="url(#shadow)">
+    <rect x="754" y="600" width="216" height="104" rx="19" fill="url(#cyanPanel)" stroke="#2dd4bf" stroke-opacity="0.42"/>
+  </g>
+  <g transform="translate(772 620)">
+    <rect width="58" height="62" rx="12" fill="#081d2b" stroke="#22d3ee" stroke-opacity="0.55"/>
+    <rect x="9" y="9" width="11" height="11" rx="3" fill="#22d3ee" fill-opacity="0.85"/>
+    <rect x="24" y="9" width="11" height="11" rx="3" fill="#38bdf8" fill-opacity="0.55"/>
+    <rect x="39" y="9" width="10" height="11" rx="3" fill="#2dd4bf" fill-opacity="0.38"/>
+    <rect x="9" y="25" width="11" height="11" rx="3" fill="#2dd4bf" fill-opacity="0.46"/>
+    <rect x="24" y="25" width="11" height="11" rx="3" fill="#22d3ee" fill-opacity="0.95"/>
+    <rect x="39" y="25" width="10" height="11" rx="3" fill="#38bdf8" fill-opacity="0.66"/>
+    <rect x="9" y="41" width="11" height="10" rx="3" fill="#38bdf8" fill-opacity="0.48"/>
+    <rect x="24" y="41" width="11" height="10" rx="3" fill="#2dd4bf" fill-opacity="0.78"/>
+    <rect x="39" y="41" width="10" height="10" rx="3" fill="#22d3ee" fill-opacity="0.52"/>
+  </g>
+  <text x="848" y="636" fill="#ecfeff" font-size="17" font-weight="700">DINOv2</text>
+  <text x="848" y="660" fill="#b9f4ef" font-size="13.5" font-weight="650">features f<tspan baseline-shift="sub" font-size="9">d</tspan>(x)</text>
+  <text x="848" y="683" class="tiny">semantic conditioning</text>
+
+  <!-- Each DIM concatenates encoder, decoder, and DINOv2 features. -->
+  <path d="M716 690 V744 H986 V635" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowCyan)"/>
+  <path d="M970 671 H986" fill="none" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+  <g filter="url(#shadow)">
+    <rect x="996" y="592" width="342" height="120" rx="20" fill="url(#cyanPanel)" stroke="#2dd4bf" stroke-opacity="0.5"/>
+  </g>
+  <text x="1017" y="618" fill="#ecfeff" font-size="16.5" font-weight="700">DIM at each decoder scale</text>
+  <text x="1017" y="641" fill="#b9f4ef" font-size="11.5">Concat(d<tspan baseline-shift="sub" font-size="8">i</tspan>, e<tspan baseline-shift="sub" font-size="8">n−i</tspan>, f<tspan baseline-shift="sub" font-size="8">d</tspan>(x))</text>
+  <g transform="translate(1018 656)">
+    <rect width="48" height="28" rx="9" fill="#17394a" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="24" y="18" text-anchor="middle" fill="#dbfffc" font-size="10.5" font-weight="700">Conv</text>
+    <path d="M48 14 H61" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowCyan)"/>
+    <rect x="67" width="118" height="28" rx="9" fill="#17394a" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="126" y="18" text-anchor="middle" fill="#dbfffc" font-size="10.5" font-weight="700">RRDB · 3 dense blocks</text>
+    <path d="M185 14 H198" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowCyan)"/>
+    <rect x="204" width="48" height="28" rx="9" fill="#17394a" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="228" y="18" text-anchor="middle" fill="#dbfffc" font-size="10.5" font-weight="700">Conv</text>
+    <path d="M252 14 H267" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowCyan)"/>
+    <circle cx="280" cy="14" r="12" fill="#12313e" stroke="#2dd4bf"/>
+    <path d="M274 14 H286 M280 8 V20" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Decoder features enter the DIM; its residual is added back to the decoder. -->
+  <path d="M1320 542 V581 H1275 V592" fill="none" stroke="#b19cff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowPrior)"/>
+  <text x="1285" y="578" text-anchor="end" fill="#cbbcff" font-size="10.5">decoder d<tspan baseline-shift="sub" font-size="8">i</tspan></text>
+  <path d="M1158 592 V564 H1230 V544" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowCyan)"/>
+  <text x="1170" y="579" fill="#82e9e3" font-size="10.5">residual Δd<tspan baseline-shift="sub" font-size="8">i</tspan></text>
+
+  <!-- Pretrained prior support connectors -->
+  <path d="M760 789 V758 H420 V558 H760 V546" fill="none" stroke="#a78bfa" stroke-opacity="0.72" stroke-width="2" stroke-dasharray="6 7" marker-end="url(#arrowPrior)"/>
+  <path d="M1310 789 V758 H1370 V558 H1300 V546" fill="none" stroke="#a78bfa" stroke-opacity="0.72" stroke-width="2" stroke-dasharray="6 7" marker-end="url(#arrowPrior)"/>
+
+  <!-- Stable Diffusion prior -->
+  <g filter="url(#shadow)">
+    <rect x="450" y="782" width="900" height="78" rx="24" fill="url(#priorBand)" stroke="#a78bfa" stroke-opacity="0.36"/>
+  </g>
+  <g transform="translate(474 798)">
+    <rect width="48" height="48" rx="14" fill="#a78bfa" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.42"/>
+    <circle cx="24" cy="24" r="14" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="3 3"/>
+    <circle cx="24" cy="24" r="5" fill="#a78bfa" filter="url(#smallGlow)"/>
+  </g>
+  <text x="542" y="816" fill="#f0eaff" font-size="18" font-weight="720">Stable Diffusion 2 pre-trained backbone</text>
+  <text x="542" y="841" fill="#bfb2df" font-size="13">Frozen VAE latent space · generative prior · diffusion scheduler</text>
+  <g transform="translate(940 802)">
+    <rect width="169" height="34" rx="17" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="84.5" y="22" text-anchor="middle" fill="#d8ceef" font-size="12" font-weight="650">BACKBONE · STAGE I</text>
+    <rect x="183" width="169" height="34" rx="17" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="267.5" y="22" text-anchor="middle" fill="#d8ceef" font-size="12" font-weight="650">BACKBONE · STAGE II</text>
+  </g>
+
+  <!-- Footer note -->
+  <text x="72" y="884" fill="#7183a4" font-size="11">MASK-FREE  ·  LATENT DIFFUSION  ·  SEMANTIC DETAIL INJECTION</text>
+  <text x="1528" y="884" text-anchor="end" fill="#7183a4" font-size="11">SIMPLIFIED ARCHITECTURE · PAPER FIG. 2</text>
+</svg>
